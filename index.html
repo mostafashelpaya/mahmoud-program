@@ -343,7 +343,7 @@ figure.fig.big svg { max-height: 260px; }
     if (p.targetR) s += '<circle cx="' + p.targetR[0] + '" cy="' + p.targetR[1] + '" r="13" fill="' + EM + '" opacity="0.4"/><circle cx="' + p.targetR[0] + '" cy="' + p.targetR[1] + '" r="6" fill="' + EM + '"/>';
     s += gear(p);
     if (p.arrow) {
-      var f = p.arrow[0], t = p.arrow[1];
+      var f = p.arrow.from, t = p.arrow.to;
       var dy = t[1] > f[1] ? -9 : 9;
       s += '<g stroke="' + EM + '" stroke-width="3.5" fill="none" stroke-linecap="round">' +
         '<line x1="' + f[0] + '" y1="' + f[1] + '" x2="' + t[0] + '" y2="' + t[1] + '" stroke-dasharray="7 6"/>' +
