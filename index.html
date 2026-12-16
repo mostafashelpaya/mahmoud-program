@@ -211,6 +211,10 @@ figure.fig.big svg { max-height: 260px; }
 .safety-h { font-size: 15px; font-weight: 700; margin: 0; }
 .note { font-size: 13px; color: #6b6357; margin: 12px 0 0; line-height: 1.6; }
 
+/* rep counter counts up */
+.rep-now { font-variant-numeric: tabular-nums; }
+.rep-target { font-size: .42em; font-weight: 700; color: #8a8175; letter-spacing: 0; margin-left: .08em; }
+
 </style>
 </head>
 <body>
@@ -375,7 +379,7 @@ figure.fig.big svg { max-height: 260px; }
     run.pending = null;
     run.i = i; run.set = k;
     run.checked = (st.drill.rows || []).map(function () { return false; });
-    run.reps = st.drill.mode === 'reps' ? st.target : 0;
+    run.reps = 0;
     run.left = st.drill.mode === 'hold' ? st.target : 0;
     run.phase = st.drill.mode === 'reps' ? 'work' : 'idle';
     renderSession();
@@ -387,7 +391,7 @@ figure.fig.big svg { max-height: 260px; }
       var st = run.steps[p.step];
       run.pending = null; run.set = p.set;
       if (st.drill.mode === 'hold') { run.deadline = Date.now() + st.target * 1000; run.left = st.target; run.phase = 'work'; }
-      else { run.phase = 'work'; run.reps = st.target; }
+      else { run.phase = 'work'; run.reps = 0; }
       renderSession();
     } else { arm(p.step, 0); }
   }
@@ -432,7 +436,13 @@ figure.fig.big svg { max-height: 260px; }
 
   function updateNum() {
     var n = document.getElementById('run-num');
-    if (n) n.textContent = run.phase === 'rest' || run.steps[run.i].drill.mode !== 'reps' || run.phase !== 'work' ? run.left : run.reps;
+    if (!n) return;
+    var st = run.steps[run.i];
+    if (st.drill.mode === 'reps' && run.phase === 'work') {
+      n.innerHTML = '<span class="rep-now">' + run.reps + '</span><span class="rep-target">/ ' + st.target + '</span>';
+    } else {
+      n.textContent = run.left;
+    }
   }
 
   /* ---------- views ---------- */
@@ -505,7 +515,7 @@ figure.fig.big svg { max-height: 260px; }
       var big, unit;
       if (run.phase === 'rest') { big = run.left; unit = ['Rest', 'راحة']; }
       else if (d.mode === 'check') { big = '<span class="done-mark-sm">✓</span>'; unit = [d.id === 'warm' ? 'Warm-up' : d.id === 'cool' ? 'Cool-down' : d.id === 'finisher' ? 'Finisher' : 'Test', d.id === 'warm' ? 'التسخين' : d.id === 'cool' ? 'التهدئة' : d.id === 'finisher' ? 'النهاية' : 'اختبار']; }
-      else if (d.mode === 'reps') { big = run.reps; unit = [d.perLeg ? 'left, per leg' : 'left', d.perLeg ? 'باقي لكل رجل' : 'باقي']; }
+      else if (d.mode === 'reps') { big = '<span class="rep-now">' + run.reps + '</span><span class="rep-target">/ ' + st.target + '</span>'; unit = [d.perLeg ? 'done, per leg' : 'done', d.perLeg ? 'عدّة لكل رجل' : 'عدّة خلصت']; }
       else { big = run.left; unit = ['sec', 'ثانية']; }
       html += '<div class="num' + (run.phase === 'rest' ? ' rest' : '') + (d.mode === 'reps' && run.phase === 'work' ? ' tappable' : '') + '" id="run-num"' + (d.mode === 'reps' && run.phase === 'work' ? ' data-act="count"' : '') + '>' + big + '</div>' +
         '<div class="unit"><span>' + unit[0] + '</span><span dir="rtl">' + unit[1] + '</span></div>';
@@ -731,9 +741,10 @@ figure.fig.big svg { max-height: 260px; }
       return;
     }
     if (act === 'count') {
-      if (run.steps[run.i].drill.mode !== 'reps') return;
-      if (run.reps > 1) { run.reps -= 1; updateNum(); }
-      else completeSet();
+      var stp = run.steps[run.i];
+      if (stp.drill.mode !== 'reps' || run.phase !== 'work') return;
+      if (run.reps + 1 >= stp.target) { run.reps = stp.target; updateNum(); completeSet(); }
+      else { run.reps += 1; updateNum(); }
       return;
     }
     if (act === 'finish') { completeSet(); return; }
