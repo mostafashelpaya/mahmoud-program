@@ -92,7 +92,9 @@ body{padding-bottom:96px}
 .ex-t .ar{font-size:13px;color:var(--tx2);margin-top:2px}
 .ex-t .cue{font-size:11.5px;color:var(--tx3);margin-top:6px;line-height:1.45}
 .ex-t .cue .ar{color:#6f7c79;font-size:12px}
-.ex-vid{flex:0 0 96px;margin:1px 0 0}
+.ex-vid{flex:0 0 76px;margin:1px 0 0}
+.ex.hasclip .ex-i{display:none}
+.ex.hasclip .ex-h{gap:10px}
 .ex-vid video{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:10px;background:#0d1117;border:1px solid rgba(255,255,255,.07);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .tag{flex:0 0 auto;font-size:11.5px;color:var(--ac);background:rgba(18,185,129,.1);border:1px solid rgba(18,185,129,.25);
   border-radius:999px;padding:4px 10px;white-space:nowrap;font-weight:600}
@@ -637,7 +639,7 @@ function renderDay(){
   }
   for(var i2=0;i2<list.length;i2++){
     var ex = list[i2];
-    h += '<div class="ex" data-ex="'+i2+'">'+
+    h += '<div class="ex'+(EXCLIP[ex.id]?' hasclip':'')+'" data-ex="'+i2+'">'+
       '<div class="ex-h"><div class="ex-i">'+String(i2+1).padStart(2,"0")+'</div>'+exVid(ex)+
       '<div class="ex-t"><h3>'+esc(ex.n)+'</h3><div class="ar">'+esc(ex.ar)+'</div>'+
       '<div class="cue">'+esc(ex.cue)+'<div class="ar">'+esc(ex.arc)+'</div></div></div>'+
