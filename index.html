@@ -676,6 +676,7 @@ function renderDay(){
     h += '</div></div>';
   }
   $("exList").innerHTML = h;
+  try{document.querySelectorAll("#exList video").forEach(function(v){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});});}catch(e){}
   renderProgress();
 }
 function renderProgress(){
@@ -800,5 +801,7 @@ if(hasLiveRest()) startRtLoop();
 
 </script>
 <script src="report.js" defer></script>
+<script>(function(){function P(){try{document.querySelectorAll("video").forEach(function(v){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});});}catch(e){}}
+window.addEventListener("load",P);document.addEventListener("DOMContentLoaded",P);document.addEventListener("touchstart",P,{once:true});document.addEventListener("click",P,{once:true});setTimeout(P,600);})();</script>
 </body>
 </html>
