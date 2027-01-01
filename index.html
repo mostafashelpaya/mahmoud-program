@@ -719,6 +719,7 @@ function renderDay(){
   }
   if($("exList")) $("exList").hidden = false;
   if(shEl) shEl.hidden = false;
+  renderCrumbs();
   var d = sess(), list = exList(), info = DAYS[dayIndex()];
   $("dayTitle").innerHTML = esc(d.en)+'<span class="ar">'+esc(d.ar)+' · '+esc(d.focus)+'</span>';
   var sets = 0, rest = 0, work = 0;
