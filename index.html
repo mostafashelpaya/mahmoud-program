@@ -474,7 +474,7 @@ var PROGRAM = window.__PROGRAM__, DAYS = window.__DAYS__, REST = window.__REST__
 /* ---------------- state ---------------- */
 function blank(){ return {week:null, day:null, sets:{}, chk:{}, wSet:{}, done:{}, rt:{}, t0:{}, t4:{}, t8:{}}; }
 function load(){
-  try { var r = localStorage.getItem(KEY); if(r){ var p = JSON.parse(r) || {}; var b = blank(); for(var k in b){ if(p[k] == null) p[k] = b[k]; } return p; } } catch(e){}
+  try { var r = localStorage.getItem(KEY); if(r){ var p = JSON.parse(r) || {}; var b = blank(); for(var k in b){ if(p[k] == null) p[k] = b[k]; } p.week = null; p.day = null; return p; } } catch(e){}
   return blank();
 }
 var S = load();
@@ -985,7 +985,7 @@ body .rp-panel .rp-cancel{color:#b9b1a4!important;border:1px solid #2a251d!impor
   --tx:#f1f4f3; --tx2:#ccd1cf; --tx3:#9ba4a1;
   --ac:#12b981; --ac2:#5ceeb8; --gold:#5ceeb8;
 }
-html,body{background:#0b0e13}
+html,body{background:#0b0e13!important}
 body{font-family:'InterProgram',Inter,-apple-system,"Helvetica Neue",sans-serif;color:#f1f4f3}
 .ar,.ar *{font-family:"SF Arabic","Geeza Pro","Noto Sans Arabic",'InterProgram',sans-serif}
 h1,h2,.brand,h2.card-title,.wk,.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:300;letter-spacing:-.02em}
