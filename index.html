@@ -397,6 +397,7 @@ body{padding-bottom:24px}
   <div class="pill" id="weekPill">Week <b id="weekNum">1</b> · <span id="weekTitle">Learn the five days</span></div>
 </header>
 
+<div class="crumbs" id="crumbs"></div>
 <div class="weeks" id="weeks"></div>
 <div class="tabs" id="tabs"></div>
 
@@ -471,7 +472,7 @@ var KEY = "ms_mahmoud_v2";
 var PROGRAM = window.__PROGRAM__, DAYS = window.__DAYS__, REST = window.__REST__, GAPTX = window.__GAP__;
 
 /* ---------------- state ---------------- */
-function blank(){ return {week:1, day:"push", sets:{}, chk:{}, wSet:{}, done:{}, rt:{}, t0:{}, t4:{}, t8:{}}; }
+function blank(){ return {week:null, day:null, sets:{}, chk:{}, wSet:{}, done:{}, rt:{}, t0:{}, t4:{}, t8:{}}; }
 function load(){
   try { var r = localStorage.getItem(KEY); if(r){ var p = JSON.parse(r) || {}; var b = blank(); for(var k in b){ if(p[k] == null) p[k] = b[k]; } return p; } } catch(e){}
   return blank();
@@ -637,6 +638,22 @@ function itemDone(){
   }
   return on;
 }
+function renderCrumbs(){
+  var c = document.getElementById("crumbs");
+  if(!c) return;
+  if(S.week == null){ c.innerHTML = '<span class="step">Step 1</span>Choose your week<span class="ar">اختار الأسبوع</span>'; return; }
+  if(S.day == null){
+    c.innerHTML = '<button type="button" class="back" data-go="weeks">\u2039 All weeks</button>'
+      + '<span class="step">Step 2</span>Week ' + S.week + '<span class="ar">اختار اليوم</span>';
+    return;
+  }
+  var dn = S.day;
+  for(var ci=0; ci<DAYS.length; ci++){ if(DAYS[ci].id === S.day) dn = DAYS[ci].en; }
+  c.innerHTML = '<button type="button" class="back" data-go="weeks">\u2039 All weeks</button>'
+    + '<button type="button" class="back" data-go="days">\u2039 Days</button>'
+    + 'Week ' + S.week + ' \u00b7 ' + dn;
+}
+
 function renderWeeks(){
   var h = "";
   for(var i=0;i<PROGRAM.length;i++){
@@ -644,6 +661,16 @@ function renderWeeks(){
     h += '<button class="wk'+(w.n === S.week ? " on" : "")+'" data-week="'+w.n+'">Week '+w.n+'<small>'+esc(w.title)+'</small></button>';
   }
   $("weeks").innerHTML = h;
+  var wEl = $("weeks");
+  if(wEl){ wEl.classList.toggle("chooser", S.week == null); wEl.hidden = (S.week != null); }
+  if($("weekPill")){
+    $("weekPill").hidden = (S.week == null);
+    if(S.week != null && $("weekNum")){
+      $("weekNum").textContent = S.week;
+      if($("weekTitle")) $("weekTitle").textContent = weekObj().title;
+    }
+  }
+  renderCrumbs();
 }
 function dayPct(dayId){
   var wk = weekObj(), d = null;
@@ -657,6 +684,8 @@ function dayPct(dayId){
   return total ? Math.round(on*100/total) : 0;
 }
 function renderTabs(){
+  if(S.week == null){ $("tabs").innerHTML = ""; $("tabs").hidden = true; renderCrumbs(); return; }
+  $("tabs").hidden = (S.day != null);
   var h = "";
   for(var i=0;i<DAYS.length;i++){
     var d = DAYS[i], p = dayPct(d.id);
@@ -680,6 +709,16 @@ function doseTag(ex){
   return ex.sets+" × "+ex.target+per;
 }
 function renderDay(){
+  var shEl = document.querySelector(".shead");
+  if(S.week == null || S.day == null){
+    var lEl = $("exList");
+    if(lEl){ lEl.innerHTML = ""; lEl.hidden = true; }
+    if(shEl) shEl.hidden = true;
+    renderCrumbs();
+    return;
+  }
+  if($("exList")) $("exList").hidden = false;
+  if(shEl) shEl.hidden = false;
   var d = sess(), list = exList(), info = DAYS[dayIndex()];
   $("dayTitle").innerHTML = esc(d.en)+'<span class="ar">'+esc(d.ar)+' · '+esc(d.focus)+'</span>';
   var sets = 0, rest = 0, work = 0;
@@ -778,7 +817,7 @@ function renderStats(){
 document.addEventListener("click", function(ev){
   var t = ev.target.closest ? ev.target.closest("[data-week],[data-day],[data-set],[data-chk],[data-plus],[data-skip],[data-pause]") : null;
   if(!t) return;
-  if(t.hasAttribute("data-week")){ S.week = parseInt(t.getAttribute("data-week"),10); save(); renderWeeks(); renderTabs(); renderDay(); renderStats(); return; }
+  if(t.hasAttribute("data-week")){ S.week = parseInt(t.getAttribute("data-week"),10); S.day = null; save(); renderWeeks(); renderTabs(); renderDay(); renderStats(); return; }
   if(t.hasAttribute("data-day")){ S.day = t.getAttribute("data-day"); save(); renderTabs(); renderDay(); return; }
   if(t.hasAttribute("data-plus")){
     var pk = t.getAttribute("data-plus"), pr = S.rt[pk];
@@ -835,6 +874,14 @@ document.addEventListener("click", function(ev){
     return;
   }
 });
+document.addEventListener("click", function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest("[data-go]") : null;
+  if(!b) return;
+  var go = b.getAttribute("data-go");
+  if(go === "weeks"){ S.week = null; S.day = null; }
+  else if(go === "days"){ S.day = null; }
+  save(); renderWeeks(); renderTabs(); renderDay(); renderStats();
+}, true);
 document.addEventListener("input", function(ev){
   var el = ev.target;
   if(!el || !el.hasAttribute) return;
@@ -914,6 +961,18 @@ body .rp-panel .rp-send .rp-ar{color:#191207!important}
 body .rp-panel .rp-cancel{color:#b9b1a4!important;border:1px solid #2a251d!important;border-radius:8px!important}
 
 @media(max-width:520px){.ex-vid{flex:0 0 96px!important}.ex-fig,.ex-clip,.ex video{width:96px!important;height:120px!important;flex:0 0 96px!important}}
+
+/* ---------- three steps: weeks, then days, then exercises ---------- */
+[hidden]{display:none!important}
+.crumbs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px;font-size:12px;color:var(--tx3);line-height:1.5}
+.crumbs .step{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);font-weight:600}
+.crumbs .ar{font-size:12.5px;color:var(--tx3)}
+.crumbs .back{border:1px solid var(--line);background:var(--card);color:var(--tx2);border-radius:999px;padding:5px 11px;font-family:inherit;font-size:12px;cursor:pointer}
+.crumbs .back:hover{border-color:var(--line2);color:var(--tx)}
+.weeks.chooser{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;padding:4px 0 16px}
+.weeks.chooser .wk{flex:none;padding:14px 15px;font-size:15px;text-align:left}
+.weeks.chooser .wk small{margin-top:6px}
+@media(min-width:640px){.weeks.chooser{grid-template-columns:repeat(3,1fr)}}
 </style>
 </body>
 </html>
